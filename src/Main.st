@@ -57,17 +57,29 @@ fbDeleteRecipeTrig(CLK := i_bDeleteRecipe);
 // 1. 狀態機核心邏輯
 CASE nState OF
 
-    0: // --- 初始化狀態 (INIT) ---
-        IF NOT systemInit THEN
-            // 建立測試配方資料
-            arrRecipeList[1].sRecipeName := 'Apple_Juice_v1';
-            arrRecipeList[1].壓力值 := 120;
-            arrRecipeList[2].sRecipeName := 'Orange_Soda';
-            arrRecipeList[2].壓力值 := 150;
-            arrRecipeList[100].sRecipeName := 'Emergency_Backup'; // 測試邊界
-            arrRecipeList[100].壓力值 := 200;
-            systemInit := TRUE;
+    0: // --- 初始化狀態 (INIT / 啟動層級) ---
+        // 1. 資料庫層級初始化 (僅在資料庫全空或損毀時執行，模擬 RETAIN 功能)
+        IF arrRecipeList[1].sRecipeName = '' AND arrRecipeList[2].sRecipeName = '' THEN
+            arrRecipeList[1].sRecipeName := 'Default_Apple';
+            arrRecipeList[1].壓力值 := 100;
+            arrRecipeList[2].sRecipeName := 'Default_Orange';
+            arrRecipeList[2].壓力值 := 80;
+            o_sStatus := 'Database Recovered.';
         END_IF;
+
+        // 2. 運行參數安全初始化 (每次開機必執行)
+        stCurrentRecipe.sRecipeName := 'NONE'; 
+        stCurrentRecipe.壓力值 := 0;
+        stCurrentRecipe.溫度值 := 0;
+        stCurrentRecipe.時間值 := 0;
+        
+        nLastSelectedIdx := 0;
+        i_nSelectedIdx := 0;
+        bDataChanged := FALSE;
+        o_bError := FALSE;
+        o_sStatus := 'System Initialized - Safe Mode Ready.';
+        
+        systemInit := TRUE;
         nState := 1; // 進入待機
 
     1: // --- 待機狀態 (IDLE) ---
