@@ -1,47 +1,14 @@
-#.gitignore_此檔案忽略雜訊
-# === Windows 系統垃圾檔 ===
+# PLC 編譯與臨時檔案
+*.bak
+*.tmp
+*.log
+*.pjt
+*.mws
+
+# IDE 相關
+.vscode/
+.idea/
+
+# 系統檔案
 Thumbs.db
 Desktop.ini
-$RECYCLE.BIN/
-*.lnk
-
-# === IDE 與編輯器暫存 (Antigravity / VS Code) ===
-.vscode/
-.history/
-*.log
-*.tmp
-node_modules/
-
-# === 自動化軟體通用排除 (PLC/HMI) ===
-# 排除所有備份檔 (很多 PLC 軟體會自動產生 .bak)
-*.bak
-*.old
-*.tmp
-*.~*
-
-# 排除編譯產生的暫存資料夾
-Debug/
-Release/
-bin/
-obj/
-
-# === 針對特定 PLC 軟體的建議 ===
-# Mitsubishi (GX Works2/3) 暫存
-*.gx3.bak
-/Resource/
-/Result/
-
-# Rockwell (Logix Designer)
-*.ACD.bak
-*.Sem
-*.wrk
-
-# === 技術文件與個人筆記 ===
-# 如果您有不想上傳的私人筆記，可以放進這個資料夾
-/private/
-/temp_notes/
-
-# 更多常見的 PLC 或 Windows 隱藏暫存
-**/$*
-**/*.tmp_proj
-**/*.vba.bak
