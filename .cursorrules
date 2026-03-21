@@ -1,0 +1,23 @@
+# .cursorrules - 專案 AI 行為規則
+
+## 核心語言與語系 (Core Language)
+- **語系要求**：所有對話、程式註解、文件編寫以及技術規格描述，都必須嚴格使用 **繁體中文 (Traditional Chinese)**。
+- 翻譯精準度：若涉及技術名詞，應優先使用 PLC 工業自動化領域的通用繁體譯名 (例如：Function Block -> 功能塊, Tag -> 標籤)。
+
+## 編程規範 (ST Programming Standards - Mitsubishi FX5U)
+- **程式語言**：主要使用 Structured Text (ST)。
+- **變數命名**：
+  - 全域標籤 (Global Tags)：使用大寫與下底線 (例如：`G_STR_MOTOR_START`)。
+  - 區域變數 (Local Variables)：使用小駝峰式命名法 (例如：`timerRunning`)。
+  - 功能塊實例：使用 `FB_` 作為前綴 (例如：`FB_MotorControl_1`)。
+- **註解規範**：
+  - 每個 FB 或 FUN 的頂部必須包含功能說明、輸入輸出定義及作者資訊。
+  - 複雜邏輯必須有逐行或區塊註解。
+
+## 專案結構與 MCP 整合 (Project Structure & MCP)
+- **技術文件區**：所有 PDF 手冊與協定文件均存放於 `./docs/` 目錄。
+- **NotebookLM 整合**：AI 應將 `./docs/` 中的內容視為主要知識來源，並透過 NotebookLM MCP 進行檢索。
+- **標籤管理**：變數定義存放於 `./tags/`，其中 `Global_Labels.csv` 應與 GX Works3 的導出格式保持同步。
+
+---
+*最後更新：2026-03-22*
