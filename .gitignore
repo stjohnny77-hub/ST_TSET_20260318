@@ -40,3 +40,8 @@ obj/
 # 如果您有不想上傳的私人筆記，可以放進這個資料夾
 /private/
 /temp_notes/
+
+# 更多常見的 PLC 或 Windows 隱藏暫存
+**/$*
+**/*.tmp_proj
+**/*.vba.bak
