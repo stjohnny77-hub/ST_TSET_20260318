@@ -72,16 +72,20 @@ CASE nState OF
 
     1: // --- 待機狀態 (IDLE) ---
         IF fbStartSearchTrig.Q THEN
-            nState := 10; // 進入搜尋
+            o_bError := FALSE; 
+            nState := 10; 
         ELSIF i_nSelectedIdx <> nLastSelectedIdx AND i_nSelectedIdx > 0 THEN
-            nState := 20; // 進入讀取
-        ELSIF fbSaveRecipeTrig.Q OR fbAddRecipeTrig.Q OR fbDeleteRecipeTrig.Q THEN
-            nState := 30; // 進入資料操作
+            nTargetRecipeIndex := arrFoundIndices[i_nSelectedIdx]; 
+            nState := 20; 
+        ELSIF fbSaveRecipeTrig.Q OR fbDeleteRecipeTrig.Q THEN
+            nTargetRecipeIndex := arrFoundIndices[nLastSelectedIdx];
+            nState := 30; 
+        ELSIF fbAddRecipeTrig.Q THEN
+            nState := 30; 
         END_IF;
 
     10: // --- 搜尋狀態 (SEARCH) ---
         o_nMatchCount := 0;
-        o_bError := FALSE;
         FOR nClearIdx := 1 TO 50 DO
             arrFoundIndices[nClearIdx] := 0; 
             arrSearchResultNames[nClearIdx] := '';
@@ -98,53 +102,38 @@ CASE nState OF
                         IF o_nMatchCount <= 50 THEN
                             arrFoundIndices[o_nMatchCount] := Index;
                             arrSearchResultNames[o_nMatchCount] := arrRecipeList[Index].sRecipeName;
-                        ELSE
-                            EXIT; 
-                        END_IF;
+                        ELSE EXIT; END_IF;
                     END_IF;	
                 END_IF;
             END_FOR;
         END_IF;
         
-        IF o_nMatchCount = 0 THEN o_bError := TRUE; END_IF;
-        nState := 50; // 進入顯示訊息
+        o_bError := (o_nMatchCount = 0);
+        o_sStatus := 'Search Processed.';
+        nState := 50;
 
     20: // --- 讀取狀態 (LOAD) ---
-        IF i_nSelectedIdx > 0 AND i_nSelectedIdx <= 50 THEN
-            nTargetRecipeIndex := arrFoundIndices[i_nSelectedIdx];
-            IF nTargetRecipeIndex >= 1 AND nTargetRecipeIndex <= 100 THEN
-                stCurrentRecipe := arrRecipeList[nTargetRecipeIndex];
-                nLastSelectedIdx := i_nSelectedIdx;
-                nState := 40; // 載入後自動比對
-            ELSE
-                o_bError := TRUE;
-                nState := 50;
-            END_IF;
+        IF nTargetRecipeIndex >= 1 AND nTargetRecipeIndex <= 100 THEN
+            stCurrentRecipe := arrRecipeList[nTargetRecipeIndex];
+            nLastSelectedIdx := i_nSelectedIdx;
+            o_sStatus := 'Load Successful.';
+            nState := 40; 
         ELSE
-            nState := 1;
+            o_bError := TRUE;
+            nState := 50;
         END_IF;
 
     30: // --- 資料操作 (SAVE/ADD/DELETE) ---
-        IF fbSaveRecipeTrig.Q THEN
-            // 修改/更新現有配方
-            nTargetRecipeIndex := arrFoundIndices[nLastSelectedIdx];
-            IF nTargetRecipeIndex > 0 THEN
-                arrRecipeList[nTargetRecipeIndex] := stCurrentRecipe;
-                o_sStatus := 'Recipe Updated!';
-            ELSE
-                o_bError := TRUE;
-            END_IF;
-            
+        IF fbSaveRecipeTrig.Q AND nTargetRecipeIndex > 0 THEN
+            arrRecipeList[nTargetRecipeIndex] := stCurrentRecipe;
+            o_sStatus := 'Recipe Updated!';
         ELSIF fbAddRecipeTrig.Q THEN
-            // 新增配方：搜尋第一個空位
             nTargetRecipeIndex := 0;
             FOR Index := 1 TO 100 DO
                 IF arrRecipeList[Index].sRecipeName = '' THEN
-                    nTargetRecipeIndex := Index;
-                    EXIT;
+                    nTargetRecipeIndex := Index; EXIT;
                 END_IF;
             END_FOR;
-            
             IF nTargetRecipeIndex > 0 THEN
                 arrRecipeList[nTargetRecipeIndex] := stCurrentRecipe;
                 o_sStatus := 'New Recipe Added!';
@@ -152,38 +141,22 @@ CASE nState OF
                 o_sStatus := 'DB Full!';
                 o_bError := TRUE;
             END_IF;
-            
-        ELSIF fbDeleteRecipeTrig.Q THEN
-            // 刪除目前選中的配方
-            nTargetRecipeIndex := arrFoundIndices[nLastSelectedIdx];
-            IF nTargetRecipeIndex > 0 THEN
-                arrRecipeList[nTargetRecipeIndex].sRecipeName := ''; // 清空名稱即視為刪除
-                o_sStatus := 'Recipe Deleted!';
-            ELSE
-                o_bError := TRUE;
-            END_IF;
+        ELSIF fbDeleteRecipeTrig.Q AND nTargetRecipeIndex > 0 THEN
+            arrRecipeList[nTargetRecipeIndex].sRecipeName := '';
+            o_sStatus := 'Recipe Deleted!';
+        ELSE
+            o_bError := TRUE;
         END_IF;
         nState := 50;
 
     40: // --- 比對狀態 (COMPARE) ---
-        nTargetRecipeIndex := arrFoundIndices[nLastSelectedIdx];
         IF nTargetRecipeIndex > 0 THEN
-            IF stCurrentRecipe.壓力值 <> arrRecipeList[nTargetRecipeIndex].壓力值 THEN
-                bDataChanged := TRUE;
-            ELSE
-                bDataChanged := FALSE;
-            END_IF;
+            bDataChanged := (stCurrentRecipe.壓力值 <> arrRecipeList[nTargetRecipeIndex].壓力值);
         END_IF;
         nState := 50;
 
     50: // --- 顯示訊息與結束 (REPORT) ---
-        IF o_bError THEN
-            o_sStatus := 'Error Occurred!';
-        ELSIF nState = 10 THEN
-            o_sStatus := 'Search Done.';
-        ELSIF nState = 20 OR nState = 40 THEN
-            o_sStatus := 'Load Successful.';
-        END_IF;
-        nState := 1; // 回到待機
+        IF o_bError THEN o_sStatus := 'Operation Error!'; END_IF;
+        nState := 1; 
 
 END_CASE;
