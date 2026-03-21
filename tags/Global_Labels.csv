@@ -1,0 +1,3 @@
+"Label Name","Data Type","Class","Initial Value","Constant","Comment"
+"G_STR_MOTOR_START","BOOL","VAR_GLOBAL","FALSE","","馬達啟動按鈕"
+"G_STR_MOTOR_STOP","BOOL","VAR_GLOBAL","FALSE","","馬達停止按鈕"
